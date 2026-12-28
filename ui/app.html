@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Orca Official Usage</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <header>
+      <h1>Orca Official Usage</h1>
+      <p class="sub">Provider <code>orca-official</code> · synced via Magpie ingest API</p>
+    </header>
+    <section class="panel">
+      <h2>Sync</h2>
+      <dl id="sync-meta"></dl>
+      <button type="button" id="sync-now">Sync now</button>
+      <ul id="sync-errors" class="errors"></ul>
+    </section>
+    <section class="panel">
+      <h2>Today (reported)</h2>
+      <table id="usage-table">
+        <thead>
+          <tr>
+            <th>Time</th>
+            <th>Agent</th>
+            <th>Model</th>
+            <th>In</th>
+            <th>Out</th>
+            <th>Cache read</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+      <p id="usage-empty" class="muted" hidden>No rows yet for this provider.</p>
+    </section>
+    <footer class="muted">
+      Ledger path is shown in Sync. Rows also appear in Magpie built-in Usage with source
+      <strong>reported</strong>.
+    </footer>
+    <script src="/app.js" type="module"></script>
+  </body>
+</html>

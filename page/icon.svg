@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img">
+  <rect x="4" y="4" width="92" height="92" rx="20" fill="#0f766e"/>
+  <text x="50" y="58" text-anchor="middle" font-family="system-ui,sans-serif" font-size="28" fill="#ecfdf5">O</text>
+  <polyline points="18,72 36,54 52,60 76,36" fill="none" stroke="#5eead4" stroke-width="6" stroke-linecap="round"/>
+</svg>

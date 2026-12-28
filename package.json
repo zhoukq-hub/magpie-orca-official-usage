@@ -1,0 +1,66 @@
+{
+  "name": "@zhoukq-hub/magpie-orca-official-usage",
+  "version": "0.1.0",
+  "description": "Magpie page plugin: ingest Orca official-subscription token usage from a local JSONL ledger (populated by Orca agent hooks) into Magpie via POST /v1/magpie/usage/requests.",
+  "type": "module",
+  "main": "./index.mjs",
+  "files": [
+    "index.mjs",
+    "lib",
+    "page",
+    "ui",
+    "reporter",
+    "docs",
+    "LICENSE",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=22",
+    "magpie": ">=0.1.1220"
+  },
+  "keywords": [
+    "magpie",
+    "magpie-page",
+    "orca",
+    "usage",
+    "token"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zhoukq-hub/magpie-orca-official-usage.git"
+  },
+  "homepage": "https://github.com/zhoukq-hub/magpie-orca-official-usage",
+  "magpie": {
+    "name": "Orca Official Usage",
+    "summary": {
+      "en": "Sync Orca official-subscription request tokens from a local hook ledger into Magpie (provider orca-official). No prompts or secrets leave the machine.",
+      "zh": "从本地 Orca 钩子账本同步官方订阅请求 token 到 Magpie（provider orca-official）。不上传提示词或密钥。"
+    },
+    "page": {
+      "title": "Orca Official Usage",
+      "titles": {
+        "en": "Orca Official Usage",
+        "zh": "Orca 官方用量"
+      },
+      "file": "page/index.html",
+      "icon": "page/icon.svg",
+      "service": {
+        "port": 3468,
+        "option": "port"
+      }
+    },
+    "permissions": [],
+    "options": {
+      "port": 3468,
+      "ledgerPath": "",
+      "gateway": "",
+      "syncIntervalSec": 30,
+      "providerLabel": "orca-official"
+    },
+    "icon": "page/icon.svg"
+  }
+}
