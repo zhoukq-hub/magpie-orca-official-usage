@@ -3,7 +3,11 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
-import { adaptHookPayload, adaptCursorAfterAgentResponse } from "../lib/adapters/index.mjs";
+import {
+  adaptHookPayload,
+  adaptCursorAfterAgentResponse,
+  adaptCursorStop,
+} from "../lib/adapters/index.mjs";
 
 const fixtures = fileURLToPath(new URL("../test/fixtures/", import.meta.url));
 
@@ -39,4 +43,19 @@ test("registry returns adapter id", async () => {
   const payload = await load("cursor-afterAgentResponse.json");
   const result = adaptHookPayload(payload);
   assert.equal(result?.adapterId, "cursor-afterAgentResponse");
+});
+
+test("cursor stop completed maps tokens", async () => {
+  const payload = await load("cursor-stop-completed.json");
+  const row = adaptCursorStop(payload, { hookEvent: "stop" });
+  assert.ok(row);
+  assert.equal(row.rid, "orca-cursor-gen-stop-99");
+  assert.equal(row.in, 500);
+  assert.equal(row.source, "cursor-stop");
+});
+
+test("cursor stop aborted is skipped", async () => {
+  const payload = await load("cursor-stop-aborted.json");
+  assert.equal(adaptCursorStop(payload, { hookEvent: "stop" }), null);
+  assert.equal(adaptHookPayload(payload, { hookEvent: "stop" }), null);
 });

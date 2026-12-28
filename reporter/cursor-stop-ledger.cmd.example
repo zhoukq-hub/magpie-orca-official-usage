@@ -1,0 +1,9 @@
+@echo off
+setlocal
+rem Copy to a fixed folder (e.g. C:\Tools\magpie-orca-official-usage\reporter\) and edit REPO_ROOT.
+set "REPO_ROOT=C:\Tools\magpie-orca-official-usage"
+set "CURSOR_HOOK_EVENT=stop"
+set "NODE_EXE=D:\Program Files\nodejs\node.exe"
+if not exist "%NODE_EXE%" set "NODE_EXE=node"
+"%NODE_EXE%" "%REPO_ROOT%\reporter\hook_to_ledger.mjs"
+exit /b 0

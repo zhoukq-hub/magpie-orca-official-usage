@@ -1,0 +1,10 @@
+{
+  "hook_event_name": "stop",
+  "conversation_id": "conv-stop-2",
+  "generation_id": "gen-stop-abort",
+  "model": "composer-2.5",
+  "status": "aborted",
+  "input_tokens": 100,
+  "output_tokens": 10,
+  "cache_read_tokens": 0
+}

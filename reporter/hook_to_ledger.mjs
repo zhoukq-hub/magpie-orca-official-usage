@@ -17,7 +17,13 @@ async function main() {
     process.exitCode = 2;
     return;
   }
-  const hookEvent = String(process.env.CURSOR_HOOK_EVENT || process.env.HOOK_EVENT || "").trim();
+  const hookEvent = String(
+    process.env.CURSOR_HOOK_EVENT ||
+      process.env.HOOK_EVENT ||
+      payload.hook_event_name ||
+      payload.hookEvent ||
+      "",
+  ).trim();
   const adapted = adaptHookPayload(payload, { hookEvent: hookEvent || undefined });
   if (!adapted) return;
   const ledgerPath = resolveLedgerPath(process.env.ORCA_MAGPIE_LEDGER);
