@@ -1,6 +1,15 @@
 # magpie-orca-official-usage
 
-Magpie **page plugin** that ingests **Orca official-subscription** request token counts into your local Magpie via the supported ingest API [`POST /v1/magpie/usage/requests`](https://usemagpie.ai/docs/integrate) (provider label **`orca-official`**). Data flows from a **local JSONL ledger** you populate from Orca agent hooks (or any tool)—not from network interception.
+Magpie **page plugin** that ingests **Orca official-subscription** request token counts into your local Magpie via [`POST /v1/magpie/usage/requests`](https://usemagpie.ai/docs/integrate) (provider **`orca-official`**).
+
+## Not automatic yet
+
+Installing the Magpie plugin **alone does not** record Cursor/Orca usage. You must:
+
+1. **Wire a hook reporter** so `afterAgentResponse` appends token lines to the JSONL ledger ([docs/cursor-hook-setup.md](docs/cursor-hook-setup.md)).
+2. **Install and enable** this Magpie page plugin so the ledger syncs into Magpie.
+
+Until step 1 is done, the ledger stays empty. **Supported reporter today:** Cursor `afterAgentResponse` (token fields verified on Orca Cursor runtime 2026.12.02). Codex/Claude Orca hooks were not enabled in the adapter without verified stdin schemas.
 
 ## Privacy
 
@@ -37,9 +46,11 @@ Environment overrides: `ORCA_MAGPIE_LEDGER`, `ORCA_MAGPIE_GATEWAY`, `MAGPIE_GATE
 
 ## Ledger + hook pipeline
 
-1. After an Orca-managed agent turn, your hook sidecar extracts **token fields** from Orca’s hook payload (implementation-specific) and appends one JSON line.
-2. Use `reporter/append_ledger.py` (stdin JSON) — see [docs/ledger-schema.md](docs/ledger-schema.md).
-3. The plugin service tails the ledger and POSTs new lines to Magpie; rows appear in this page and in Magpie **Usage** as **reported** traffic.
+1. **Cursor:** add `reporter/hook_to_ledger.mjs` (or `chain_cursor_hook.mjs`) to `~/.cursor/hooks.json` as documented in [docs/cursor-hook-setup.md](docs/cursor-hook-setup.md).
+2. Ledger default: `%LOCALAPPDATA%\orca\magpie-official-usage.jsonl` — schema in [docs/ledger-schema.md](docs/ledger-schema.md).
+3. Magpie plugin syncs new lines to localhost Magpie; rows show as **reported** usage.
+
+Manual/test append: `reporter/append_ledger.py` or `echo '{...}' | node reporter/hook_to_ledger.mjs`.
 
 Example test line:
 
@@ -51,7 +62,8 @@ echo '{"rid":"orca-cursor-test-1","t":"2026-12-28T04:00:00Z","agent":"cursor","m
 
 | Topic | Detail |
 |-------|--------|
-| Hook JSON | Orca does not ship a stable public hook payload schema in this repository; you must map your hook/version to ledger fields. |
+| Hook wiring | Orca-managed `hooks.json` must be edited (or chained); Orca updates may overwrite — re-merge reporter entries. |
+| Other agents | Only Cursor `afterAgentResponse` is adapted; Codex hook stdin for turn tokens not verified here. |
 | Official vs gateway | Traffic already routed through **Magpie** is counted by Magpie natively; this plugin is for **Orca official / direct-vendor** calls Magpie did not see. |
 | Cursor / Composer | Same ledger format; agent label `cursor` is recommended. |
 | Quotas | Ingested reported rows do not consume gateway key limits (Magpie #1874), but they are not Orca billing UI—they mirror what you write to the ledger. |

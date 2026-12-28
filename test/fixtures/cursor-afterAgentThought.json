@@ -1,0 +1,7 @@
+{
+  "conversation_id": "conv-xyz",
+  "generation_id": "gen-thought",
+  "model": "composer-2.5",
+  "text": "internal reasoning",
+  "duration_ms": 1200
+}

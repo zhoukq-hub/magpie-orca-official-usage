@@ -1,6 +1,6 @@
 {
   "name": "@zhoukq-hub/magpie-orca-official-usage",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Magpie page plugin: ingest Orca official-subscription token usage from a local JSONL ledger (populated by Orca agent hooks) into Magpie via POST /v1/magpie/usage/requests.",
   "type": "module",
   "main": "./index.mjs",
@@ -10,6 +10,7 @@
     "page",
     "ui",
     "reporter",
+    "test/fixtures",
     "docs",
     "LICENSE",
     "README.md"

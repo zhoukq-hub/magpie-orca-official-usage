@@ -32,8 +32,9 @@ The plugin maps each line to `POST /v1/magpie/usage/requests` with `provider: or
 
 ## Populating the ledger
 
-1. **`reporter/append_ledger.py`** — pipe a JSON object on stdin after your hook extracts token fields from Orca’s hook payload (your integration; Orca does not publish a stable public hook JSON schema in this repo).
-2. Manual append for testing (example line):
+1. **Cursor (verified):** `node reporter/hook_to_ledger.mjs` on `afterAgentResponse` — see [cursor-hook-setup.md](cursor-hook-setup.md).
+2. **`reporter/append_ledger.py`** — manual or custom integrations (generic JSON).
+3. Manual append for testing (example line):
 
 ```json
 {"rid":"orca-cursor-demo-1","t":"2026-12-28T04:00:00Z","agent":"cursor","model":"composer-2.5","in":1200,"out":400,"cache_read":8000,"source":"manual-test"}

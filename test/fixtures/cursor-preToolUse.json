@@ -1,0 +1,8 @@
+{
+  "generation_id": "gen-tool",
+  "model": "composer-2.5",
+  "tool_name": "Shell",
+  "tool_input": { "command": "echo hi" },
+  "input_tokens": 10,
+  "output_tokens": 0
+}

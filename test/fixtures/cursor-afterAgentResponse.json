@@ -1,0 +1,10 @@
+{
+  "conversation_id": "conv-xyz",
+  "generation_id": "gen-abc-123",
+  "model": "composer-2.5",
+  "text": "SECRET ASSISTANT BODY MUST NOT APPEAR IN LEDGER",
+  "input_tokens": 1200,
+  "output_tokens": 400,
+  "cache_read_tokens": 8000,
+  "cache_write_tokens": 0
+}
