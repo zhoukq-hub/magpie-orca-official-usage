@@ -1,6 +1,6 @@
 {
   "name": "@zhoukq-hub/magpie-orca-official-usage",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Magpie page plugin: ingest Orca official-subscription token usage from a local JSONL ledger (populated by Orca agent hooks) into Magpie via POST /v1/magpie/usage/requests.",
   "type": "module",
   "main": "./index.mjs",
@@ -16,7 +16,8 @@
     "README.md"
   ],
   "scripts": {
-    "test": "node --test test/*.test.mjs"
+    "test": "node --test test/*.test.mjs",
+    "smoke": "node scripts/smoke-post.mjs"
   },
   "engines": {
     "node": ">=22",

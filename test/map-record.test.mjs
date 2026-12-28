@@ -18,6 +18,7 @@ test("maps ledger line to magpie ingest record", () => {
   assert.equal(row.rid, "orca-cursor-abc");
   assert.equal(row.in, 10);
   assert.equal(row.cache_read, 3);
+  assert.equal(row.status, 200);
 });
 
 test("accepts snake_case token fields", () => {

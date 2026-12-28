@@ -88,3 +88,26 @@ td {
   padding-left: 1.1rem;
   color: #b45309;
 }
+
+.banner {
+  margin: 0 0 0.75rem;
+  padding: 0.5rem 0.65rem;
+  border-radius: 8px;
+  font-size: 0.92rem;
+}
+
+.banner[data-state="error"] {
+  background: #fef2f2;
+  color: #991b1b;
+}
+
+.banner[data-state="ok"] {
+  background: #ecfdf5;
+  color: #065f46;
+}
+
+.banner[data-state="pending"],
+.banner[data-state="idle"] {
+  background: #fffbeb;
+  color: #92400e;
+}

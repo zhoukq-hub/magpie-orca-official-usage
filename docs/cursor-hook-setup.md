@@ -38,7 +38,7 @@ Add a **second** entry under `hooks.afterAgentResponse` (keep the existing Orca 
 ]
 ```
 
-`hook_to_ledger.mjs` ignores events it cannot map (exit 0).
+`hook_to_ledger.mjs` ignores events it cannot map (exit 0). On Windows, point `command` at your Node install if `node` is not on PATH for Cursor hooks, e.g. `D:/Program Files/nodejs/node.exe` plus the absolute path to `hook_to_ledger.mjs` under the Magpie plugin cache.
 
 ### Option B — Chain wrapper (single command slot)
 
