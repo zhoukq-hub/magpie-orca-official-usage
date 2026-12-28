@@ -1,6 +1,20 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { fetchQuotaSummary, clearQuotaCaches } from "../lib/cursor-quota.mjs";
+import { fetchQuotaSummary, clearQuotaCaches, dpapiPowerShellScript } from "../lib/cursor-quota.mjs";
+
+test("PowerShell DPAPI script loads System.Security and returns ASCII error code", async () => {
+  const script = dpapiPowerShellScript();
+  assert.ok(script.includes("Add-Type -AssemblyName System.Security"));
+  assert.ok(script.includes("DPAPI_UNPROTECT_FAILED"));
+  clearQuotaCaches();
+  const result = await fetchQuotaSummary({
+    readAuth: async () => {
+      throw new Error("DPAPI_UNPROTECT_FAILED");
+    },
+  });
+  assert.equal(result.ok, false);
+  assert.equal(result.error.includes("?"), false);
+});
 
 test("quota parsing with mocked request and auth", async () => {
   clearQuotaCaches();
