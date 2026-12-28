@@ -35,3 +35,23 @@ test("accepts snake_case token fields", () => {
   assert.equal(row.cache_read, 9);
   assert.match(row.t, /^\d{4}-\d{2}-\d{2}T/);
 });
+
+test("mapLedgerToMagpie preserves ttft_ms cache_write and status", () => {
+  const row = mapLedgerToMagpie({
+    rid: "cursor-turn-1",
+    t: "2026-12-28T04:00:00.000Z",
+    agent: "cursor",
+    model: "composer-2.5-fast",
+    in: 10,
+    out: 5,
+    cache_write: 7,
+    ttft_ms: 2200,
+    ms: 3000,
+    status: 200,
+  });
+  assert.equal(row.ttft_ms, 2200);
+  assert.equal(row.cache_write, 7);
+  assert.equal(row.ms, 3000);
+  assert.equal(row.status, 200);
+  assert.equal(row.model, "composer-2.5-fast");
+});

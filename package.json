@@ -1,7 +1,7 @@
 {
   "name": "@zhoukq-hub/magpie-orca-official-usage",
-  "version": "0.2.2",
-  "description": "Magpie page plugin: ingest Orca official-subscription token usage from a local JSONL ledger (populated by Orca agent hooks) into Magpie via POST /v1/magpie/usage/requests.",
+  "version": "0.3.0",
+  "description": "Magpie page plugin: ingest Orca official-subscription token usage from a local JSONL ledger (Cursor CLI log scanner + optional hooks) into Magpie via POST /v1/magpie/usage/requests.",
   "type": "module",
   "main": "./index.mjs",
   "files": [
@@ -17,6 +17,7 @@
   ],
   "scripts": {
     "test": "node --test test/*.test.mjs",
+    "check:syntax": "node scripts/check-syntax.mjs",
     "smoke": "node scripts/smoke-post.mjs"
   },
   "engines": {
@@ -40,7 +41,7 @@
     "name": "Orca Official Usage",
     "summary": {
       "en": "Sync Orca official-subscription request tokens from a local hook ledger into Magpie (provider orca-official). No prompts or secrets leave the machine.",
-      "zh": "从本地 Orca 钩子账本同步官方订阅请求 token 到 Magpie（provider orca-official）。不上传提示词或密钥。"
+      "zh": "从本地账本（Cursor CLI 日志扫描 + 可选钩子）同步官方订阅真实 token 到 Magpie（provider orca-official）。不上传提示词或密钥。"
     },
     "page": {
       "title": "Orca Official Usage",

@@ -1,44 +1,72 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="zh-CN" data-theme="light">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Orca Official Usage</title>
+    <title>Orca 官方用量</title>
     <link rel="stylesheet" href="/style.css" />
   </head>
   <body>
     <header>
-      <h1>Orca Official Usage</h1>
-      <p class="sub">Provider <code>orca-official</code> · synced via Magpie ingest API</p>
+      <h1>Orca 官方用量</h1>
+      <p class="sub">Provider <code>orca-official</code> · 同步至 Magpie ingest API</p>
     </header>
+
+    <section class="panel notice">
+      <h2>说明</h2>
+      <p>
+        本页<strong>本地账本</strong>记录的是 Cursor CLI / TUI（<code>cursor-agent -p</code> 等）写入日志的
+        <strong>逐请求真实 token</strong>（<code>agent_cli.turn.outcome</code>），由插件自动扫描并入账。
+      </p>
+      <p>
+        <strong>ACP 模式</strong>（Orca 聊天窗口与 Orca Cursor worker 使用的 <code>cursor-agent acp</code>）在本地
+        <strong>无法非侵入地获取逐请求 token</strong>，因此 ACP 回合不会进入账本；请用下方「额度总览」观察账号整体消耗。
+        本账号 <code>GetFilteredUsageEvents</code> 返回为空，勿把 <code>store.db</code> 的上下文估算当作真实 token。
+      </p>
+    </section>
+
     <section class="panel">
-      <h2>Sync</h2>
+      <h2>Cursor 官方额度总览（账号整体，非逐请求 token）</h2>
+      <p id="quota-banner" class="banner" data-state="idle">正在加载额度…</p>
+      <dl id="quota-meta"></dl>
+      <p class="muted small">包含 ACP / CLI / 编辑器在内的官方订阅用量，约每分钟刷新缓存。</p>
+    </section>
+
+    <section class="panel">
+      <h2>同步与扫描</h2>
       <p id="sync-banner" class="banner" data-state="idle"></p>
       <dl id="sync-meta"></dl>
-      <button type="button" id="sync-now">Sync now</button>
+      <dl id="scan-meta"></dl>
+      <button type="button" id="sync-now">立即同步</button>
       <ul id="sync-errors" class="errors"></ul>
     </section>
+
     <section class="panel">
-      <h2>Ledger (local)</h2>
+      <h2>本地账本（真实 token）</h2>
       <p id="usage-caption" class="muted"></p>
-      <table id="usage-table">
-        <thead>
-          <tr>
-            <th>Time</th>
-            <th>Agent</th>
-            <th>Model</th>
-            <th>In</th>
-            <th>Out</th>
-            <th>Cache read</th>
-          </tr>
-        </thead>
-        <tbody></tbody>
-      </table>
-      <p id="usage-empty" class="muted" hidden>No rows yet for this provider.</p>
+      <div class="table-wrap">
+        <table id="usage-table">
+          <thead>
+            <tr>
+              <th>时间</th>
+              <th>Surface</th>
+              <th>模型</th>
+              <th>In</th>
+              <th>Out</th>
+              <th>Cache 读</th>
+              <th>Cache 写</th>
+              <th>TTFT ms</th>
+              <th>耗时 ms</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p id="usage-empty" class="muted" hidden>尚无该 provider 的记录。</p>
     </section>
+
     <footer class="muted">
-      Ledger path is shown in Sync. Rows also appear in Magpie built-in Usage with source
-      <strong>reported</strong>.
+      账本路径见「同步与扫描」。已同步行在 Magpie 内置 Usage 中显示为 <strong>reported</strong> 来源。
     </footer>
     <script src="/app.js" type="module"></script>
   </body>

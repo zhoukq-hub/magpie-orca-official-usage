@@ -1,76 +1,51 @@
-# Cursor (Orca-managed) ledger reporter
+# Cursor ledger reporter (optional)
 
-## Which hook fires (verified live)
+## Prefer the log scanner (v0.3.0+)
 
-On Orca Cursor agent runtime **2026.12.02**, a real `cursor-agent -p` run fires the **`stop`** hook at turn end (completion, abort, or error). The runtime passes JSON on **stdin** shaped like:
-
-| Field | Type | Ledger use |
-|-------|------|------------|
-| `conversation_id` | string | `session` |
-| `generation_id` | string | `rid` suffix (`orca-cursor-<id>`, idempotent) |
-| `model` | string | `model` |
-| `status` | `completed` \| `aborted` \| `error` | only `completed` is recorded |
-| `loop_count` | number | ignored |
-| `input_tokens` | number | `in` |
-| `output_tokens` | number | `out` |
-| `cache_read_tokens` | number | `cache_read` |
-| `cache_write_tokens` | number | `cache_write` |
-
-`aborted` and `error` stops are **skipped** so partial or failed turns are not counted as successful official-subscription usage. Magpie ingest dedupes on `rid`.
-
-The optional **`afterAgentResponse`** adapter remains for older setups but may not run on current Cursor CLI builds.
-
-## Stable reporter path (avoid Magpie cache)
-
-Magpie plugin caches live under changing `@GH@...@1` folders. For hooks, clone this repo to a **fixed** directory and point `hooks.json` at that copy:
+For **`cursor-agent -p`** and headless CLI, **real per-request tokens** are written to:
 
 ```text
-git clone https://github.com/zhoukq-hub/magpie-orca-official-usage C:\Tools\magpie-orca-official-usage
+%TEMP%\cursor-agent-logs-<uid>\session-*.log
 ```
 
-Use `reporter\cursor-stop-ledger.cmd.example` as a template (sets `CURSOR_HOOK_EVENT=stop` and calls `hook_to_ledger.mjs`).
+The Magpie plugin scans these logs automatically (`agent_cli.turn.outcome`). No hook is required for CLI usage.
 
-## Wire `hooks.stop` in ~/.cursor/hooks.json
+**Verified on Orca 1.4.x / Cursor CLI 2026.12.23:**
 
-Orca manages `C:\Users\13337\.cursor\hooks.json` with `cursor-hook.cmd` on many events. Add a **second** command under **`stop`** only (keep Orca's hook first):
+| Runtime | `afterAgentResponse` / `stop` | Per-request tokens locally |
+|---------|------------------------------|----------------------------|
+| **ACP** (`cursor-agent acp`, Orca chat / Orca cursor workers) | **Do not fire** | Not available non-invasively — use plugin **quota** API |
+| **Headless `-p`** | `stop` **does not fire**; hooks are unreliable | Use **log scanner** |
+| **TUI / CLI with turn.outcome logs** | Optional | **Log scanner** |
 
-```json
-"stop": [
-  {
-    "command": "C:/Users/13337/.orca/agent-hooks/cursor-hook.cmd",
-    "timeout": 10
-  },
-  {
-    "command": "C:/Tools/magpie-orca-official-usage/reporter/cursor-stop-ledger.cmd",
-    "timeout": 5
-  }
-]
+`postToolUse` may fire in ACP but carries **no token counts**. Do not use hooks as the primary collector on current builds.
+
+## Hook reporter (legacy fallback)
+
+When **`hooks.stop`** does fire with a completed turn, stdin includes `generation_id`, `model`, token fields, and `status`. The adapter in `lib/adapters/cursor.mjs` records only `status === completed`.
+
+Clone this repo to a **stable path** (not a Magpie plugin cache folder):
+
+```bash
+git clone https://github.com/zhoukq-hub/magpie-orca-official-usage <repo>
 ```
 
-Or inline (set `CURSOR_HOOK_EVENT=stop` in the environment your shell provides, or rely on payload `status` + tokens when `stop` fires):
-
-```json
-{
-  "command": "D:/Program Files/nodejs/node.exe C:/Tools/magpie-orca-official-usage/reporter/hook_to_ledger.mjs",
-  "timeout": 5
-}
-```
-
-`hook_to_ledger.mjs` exits **0** when it skips an event (fail-open).
-
-### Chain wrapper (single `stop` slot)
+Copy `reporter/cursor-stop-ledger.cmd.example` and point `~/.cursor/hooks.json` **`stop`** at:
 
 ```text
-set CURSOR_HOOK_EVENT=stop
-node C:/Tools/magpie-orca-official-usage/reporter/chain_cursor_hook.mjs C:/Users/13337/.orca/agent-hooks/cursor-hook.cmd
+node <repo>/reporter/hook_to_ledger.mjs
 ```
 
-## After hook wiring
+Or chain via `reporter/chain_cursor_hook.mjs` if Orca already owns `stop`.
 
-1. Install the Magpie page plugin (see README).
-2. Run one Cursor agent turn; confirm `%LOCALAPPDATA%\orca\magpie-official-usage.jsonl` gains a line per completed `generation_id`.
-3. Open **Orca Official Usage** in Magpie; sync posts to `POST /v1/magpie/usage/requests`.
+`hook_to_ledger.mjs` exits **0** when skipping (fail-open).
 
-## Other agents
+## After wiring
 
-Codex/Claude Orca hooks still use different stdin shapes; no adapter unless verified on your machine.
+1. Enable the Magpie page plugin (README).
+2. Run a **CLI** turn or complete a **hook-visible** turn; confirm the ledger grows.
+3. Open **Orca Official Usage**; **立即同步** runs scan + Magpie ingest.
+
+## Model resolution (log scanner)
+
+Order per turn: `cli.request.create` in the same log file → raw bytes of `store.db` under `CURSOR_CONFIG_DIR` (default `~/.cursor`) matching `"modelName":"..."` → `unknown`.
